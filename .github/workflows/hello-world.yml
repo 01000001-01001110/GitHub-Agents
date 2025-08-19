@@ -1,0 +1,84 @@
+# Basic GitHub Models Hello World
+# Place this file in: .github/workflows/ai-hello-world.yml
+
+name: AI Hello World - Basic Free Example
+
+# Trigger: Push to any branch or manual trigger
+on:
+  push:
+    branches:
+      - '**'  # All branches
+  workflow_dispatch:  # Allow manual trigger from Actions tab
+
+# REQUIRED: Grant permission to use GitHub Models
+permissions:
+  contents: read
+  models: read    # Critical for GitHub Models access
+
+jobs:
+  hello-ai:
+    runs-on: ubuntu-latest
+    name: Basic AI Test
+    
+    steps:
+      # Step 1: Checkout repository (required for most workflows)
+      - name: Checkout
+        uses: actions/checkout@v4
+      
+      # Step 2: Simple AI call with minimal configuration
+      - name: Call AI Model
+        id: ai_call
+        uses: actions/ai-inference@v1
+        with:
+          # Simple, basic prompt
+          prompt: "Say 'Hello World' in a creative way in exactly one sentence."
+          
+          # Different models if one doesn't work:
+          # - openai/gpt-4o-mini
+          # - meta-llama-3-8b-instruct  
+          # - mistral-7b-instruct
+          model: openai/gpt-4o-mini
+          
+          # Keep token usage low for free tier
+          max-tokens: 50
+        
+        # Continue even if this step fails (for debugging)
+        continue-on-error: true
+      
+      # Step 3: Display the result
+      - name: Show Result
+        run: |
+          echo "========================================="
+          echo "         AI MODEL RESPONSE               "
+          echo "========================================="
+          
+          # Check if the AI call succeeded
+          if [ "${{ steps.ai_call.outcome }}" == "success" ]; then
+            echo "✅ Success! AI Response:"
+            echo ""
+            echo "${{ steps.ai_call.outputs.response }}"
+          else
+            echo "❌ AI call failed. Common fixes:"
+            echo ""
+            echo "1. Enable GitHub Models:"
+            echo "   → Visit: https://github.com/marketplace/models"
+            echo "   → Click 'Get Started' on any model"
+            echo ""
+            echo "2. Try a different model in the workflow:"
+            echo "   → meta-llama-3-8b-instruct"
+            echo "   → mistral-7b-instruct"
+            echo ""
+            echo "3. For organizations:"
+            echo "   → Ask admin to enable GitHub Models"
+            echo ""
+            echo "Error details (if any):"
+            echo "${{ steps.ai_call.outputs.error || 'No error message available' }}"
+          fi
+          
+          echo ""
+          echo "========================================="
+          echo "Workflow Info:"
+          echo "→ Triggered by: ${{ github.event_name }}"
+          echo "→ Branch: ${{ github.ref_name }}"
+          echo "→ Runner: ${{ runner.os }}"
+          echo "========================================="
